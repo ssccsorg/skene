@@ -11,7 +11,11 @@ import { storageName } from '@ssccsorg/skene-frame/lib/persist';
 // say it again.
 //
 // The layout a pilot was reading is kept across an off. Turning the surface off is not a choice of layout, so a media item
-// sent to the surface afterwards returns to the grid or the split it came from rather than to the default full frame.
+// sent to the surface afterwards returns to the grid or the split it came from rather than to a full frame.
+//
+// The surface opens off. A full picture over the whole sphere is a viewing choice, and a corpus opened to read a room
+// should show the room. A stored full from the old default is turned off once by the migration below; a split or grid
+// the pilot chose is kept.
 
 interface SurfaceState {
   mode: SurfaceMode;
@@ -25,7 +29,7 @@ interface SurfaceState {
 export const useSurface = create<SurfaceState>()(
   persist(
     (set) => ({
-      mode: 'single',
+      mode: 'off',
       previous: 'single',
       setMode: (mode) =>
         set((state) => ({
@@ -38,6 +42,17 @@ export const useSurface = create<SurfaceState>()(
     }),
     {
       name: storageName('surface'),
+      version: 1,
+      // `single` was the default until now, so a stored `single` is that default rather than a choice. A split or grid
+      // the pilot set is kept; everything else starts off with a full frame behind it for `activate`.
+      migrate: (persisted, version) => {
+        if (version >= 1) return persisted as Pick<SurfaceState, 'mode' | 'previous'>;
+        const held = (persisted ?? {}) as Partial<SurfaceState>;
+        return {
+          mode: held.mode === 'split' || held.mode === 'grid' ? held.mode : 'off',
+          previous: held.previous === 'split' || held.previous === 'grid' ? held.previous : 'single',
+        };
+      },
       partialize: (state) => ({ mode: state.mode, previous: state.previous }),
     },
   ),

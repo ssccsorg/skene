@@ -5,7 +5,7 @@
 // kind that has no surface draws no such control.
 
 import { useMemo } from 'react';
-import { Check, Columns2, EyeOff, Grid2x2, Tv } from 'lucide-react';
+import { Check, Columns2, EyeOff, Grid2x2, Maximize2 } from 'lucide-react';
 import { Hint } from '@ssccsorg/skene-ui';
 import { useMenu } from '@ssccsorg/skene-frame/hooks/useMenu';
 import { useView } from '@ssccsorg/skene-frame/stores/view';
@@ -17,7 +17,8 @@ import { filling, type SurfaceProps } from './MediaSurface';
 /** The tool's own shape, which is the board's column: the surface control stands in it and is drawn by the board. */
 const TOOL =
   'pointer-events-auto flex size-6 items-center justify-center rounded-sm border border-border/70 bg-card/85 ' +
-  'text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-40';
+  'text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-40 ' +
+  'data-[on=true]:border-accent/60 data-[on=true]:bg-accent/10 data-[on=true]:text-accent';
 
 export function SurfaceControl({ world, pickedId }: SurfaceProps) {
   const surface = useSurface((state) => state.mode);
@@ -27,7 +28,7 @@ export function SurfaceControl({ world, pickedId }: SurfaceProps) {
   const filled = useView((state) => state.filled);
   const [menu, setMenu, menuBox] = useMenu();
   const hasMedia = useMemo(() => surfaceMedia(filling(world), pickedId).length > 0, [world, pickedId]);
-  const icon = surface === 'single' ? Tv : surface === 'split' ? Columns2 : surface === 'grid' ? Grid2x2 : EyeOff;
+  const icon = surface === 'single' ? Maximize2 : surface === 'split' ? Columns2 : surface === 'grid' ? Grid2x2 : EyeOff;
   const name = surface === 'single' ? 'full' : surface;
   const Icon = icon;
 
