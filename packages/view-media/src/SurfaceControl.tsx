@@ -17,8 +17,9 @@ import { filling, type SurfaceProps } from './MediaSurface';
 /** The tool's own shape, which is the board's column: the surface control stands in it and is drawn by the board. */
 const TOOL =
   'pointer-events-auto flex size-6 items-center justify-center rounded-sm border border-border/70 bg-card/85 ' +
-  'text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-40 ' +
-  'data-[on=true]:border-accent/60 data-[on=true]:bg-accent/10 data-[on=true]:text-accent';
+  'text-muted-foreground transition-colors hover:border-working/60 hover:bg-working/10 hover:text-working ' +
+  'disabled:cursor-default disabled:opacity-40 ' +
+  'data-[on=true]:border-working/60 data-[on=true]:bg-working/10 data-[on=true]:text-working';
 
 export function SurfaceControl({ world, pickedId }: SurfaceProps) {
   const surface = useSurface((state) => state.mode);
@@ -40,7 +41,7 @@ export function SurfaceControl({ world, pickedId }: SurfaceProps) {
           data-region="surface-mode"
           data-on={surface !== 'off'}
           className={TOOL}
-          disabled={!hasMedia || filled}
+          disabled={!hasMedia}
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
