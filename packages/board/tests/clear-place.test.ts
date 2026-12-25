@@ -6,7 +6,7 @@
 // the place would lay the second exactly on the first.
 
 import { expect, test } from 'vitest';
-import { bearingGap, clearOffset, GRATICULE, overlapping, patchHalf, shifted } from '@ssccsorg/skene-board';
+import { bearingGap, clearOffset, overlapping, patchHalf, shifted } from '@ssccsorg/skene-board';
 
 const half = patchHalf([1.6, 1]);
 
@@ -35,4 +35,12 @@ test('a take and the still beside it are laid out apart, not on one place', () =
 test('with nothing to clear, a window still stands on its own unit', () => {
   const unit: [number, number] = [0.3, 0.1];
   expect(clearOffset(unit, half, [], 'take')).toEqual([0, 0]);
+});
+
+test('a place the frame refuses is passed over, and every refusal falls back to the unit', () => {
+  const unit: [number, number] = [0.2, 0.1];
+  const held = clearOffset(unit, half, [], 'take', (place) => bearingGap(place, unit) > 0.2);
+  expect(bearingGap(shifted(unit, held), unit)).toBeGreaterThan(0.2);
+
+  expect(clearOffset(unit, half, [], 'take', () => false)).toEqual([0, 0]);
 });
